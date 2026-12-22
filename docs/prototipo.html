@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbra XMR — protótipo (nome provisório)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{background:#eef4ef;color:#123324;display:flex;justify-content:center;min-height:100vh}
+  .phone{width:100%;max-width:420px;min-height:100vh;background:#fbfdfb;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(18,80,50,.08)}
+  .demo{background:#0b6b3a;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:7px;letter-spacing:.3px}
+  header{padding:24px 24px 8px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-size:23px;font-weight:800;letter-spacing:.2px;color:#0d3b24}.logo span{color:#159a52}
+  .logo small{display:block;font-size:11px;font-weight:500;color:#7a8b7f;margin-top:2px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#cdeed9,#7fd6a4);display:grid;place-items:center;font-weight:800;color:#0b5c33;border:2px solid #e2f3e8}
+  main{flex:1;padding:12px 24px 104px;overflow-y:auto}
+  .screen{display:none}.screen.on{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .card{background:#fff;border:1px solid #e4efe6;border-radius:24px;padding:24px;margin:14px 0;box-shadow:0 10px 30px rgba(18,80,50,.07)}
+  .card.hero{background:linear-gradient(140deg,#0e7a44,#0a5c33);border:none;color:#fff;box-shadow:0 16px 36px rgba(10,92,51,.28)}
+  .hero .label{color:#bfe8d0}.hero .brl{color:#dcf5e6}.hero .balance small{color:#a7e8c2}
+  .label{color:#7a8b7f;font-size:13px}
+  .balance{font-size:38px;font-weight:800;margin:8px 0 3px;letter-spacing:-.5px}.balance small{font-size:18px;color:#159a52}
+  .brl{color:#4c6254;font-size:15px}
+  .pill{display:inline-block;background:rgba(255,255,255,.16);color:#eafff2;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;margin-top:14px}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+  .act{background:#fff;border:1px solid #e4efe6;border-radius:18px;padding:15px 4px;text-align:center;color:#173d29;cursor:pointer;font-size:12px;box-shadow:0 6px 18px rgba(18,80,50,.05)}
+  .act:active{background:#eaf6ee}.act .ic{font-size:24px;display:block;margin-bottom:6px}
+  .act.hot{background:linear-gradient(140deg,#12a058,#0b6b3a);border:none;font-weight:700;color:#fff;box-shadow:0 12px 26px rgba(11,107,58,.30)}
+  h2{font-size:18px;margin:24px 0 10px;color:#0d3b24}
+  .tx{display:flex;justify-content:space-between;align-items:center;padding:15px 4px;border-bottom:1px solid #e9f1ea}
+  .tx .who{font-weight:600}.tx .when{color:#8a9a8f;font-size:12px;margin-top:3px}
+  .amt{text-align:right;font-weight:700}.amt small{display:block;color:#8a9a8f;font-weight:500;font-size:12px;margin-top:2px}
+  .in{color:#0e8a4a}.out{color:#173d29}.pend{color:#b7791f;font-size:11px;font-weight:700;display:block;margin-top:2px}
+  nav{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid #e4efe6;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 2px 16px}
+  nav button{background:none;border:none;color:#8a9a8f;font-size:12px;cursor:pointer;padding:6px}
+  nav button .ic{display:block;font-size:22px;margin-bottom:3px}
+  nav button.on{color:#0b6b3a;font-weight:800}
+  .big-ic{font-size:84px;text-align:center;margin:36px 0 12px}
+  .pulse{animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+  .center{text-align:center}.muted{color:#6d8073;font-size:14px;line-height:1.55}
+  .btn{display:block;width:100%;background:linear-gradient(140deg,#12a058,#0b6b3a);color:#fff;border:none;border-radius:18px;padding:17px;font-size:16px;font-weight:700;cursor:pointer;margin-top:22px;box-shadow:0 12px 26px rgba(11,107,58,.25)}
+  .btn.ghost{background:#fff;border:1px solid #d8e8dc;color:#0b5c33;box-shadow:none}
+  .steps{margin:24px 0}
+  .step{display:flex;gap:12px;align-items:center;padding:11px 0;color:#9db0a2}
+  .step .dot{width:28px;height:28px;border-radius:50%;border:2px solid #d8e8dc;background:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+  .step.done{color:#173d29}.step.done .dot{background:#e2f6e9;border-color:#57c785;color:#0b6b3a;font-weight:800}
+  .step.now{color:#0b6b3a;font-weight:700}.step.now .dot{border-color:#12a058;background:#eaf9f0}
+  .qr{width:214px;height:214px;margin:26px auto;background:#fff;border:1px solid #e4efe6;border-radius:22px;padding:14px;box-shadow:0 12px 30px rgba(18,80,50,.09)}
+  .qr canvas{width:100%;height:100%}
+  .addr{background:#f2f8f3;border:1px dashed #a9d8ba;border-radius:16px;padding:15px;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;color:#2d5a40}
+  .row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #e9f1ea;font-size:14px}
+  .row b{font-weight:700;color:#0d3b24}.ok{color:#12a058}.warn{color:#b7791f}
+  .bar{height:10px;background:#e6f2e9;border-radius:99px;overflow:hidden;margin:12px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#12a058,#57c785);border-radius:99px}
+  input{width:100%;background:#fff;border:1.5px solid #d8e8dc;border-radius:16px;padding:17px;color:#0d3b24;font-size:22px;font-weight:700;text-align:center;margin-top:16px;outline:none}
+  input:focus{border-color:#12a058}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid #e4efe6;border-radius:18px;padding:16px;margin:10px 0;cursor:pointer;color:#173d29}
+  .opt .radio{width:22px;height:22px;border-radius:50%;border:2px solid #b9d8c3;flex:none;display:grid;place-items:center;margin-top:1px}
+  .opt.sel{border-color:#12a058;background:#f2faf4}
+  .opt.sel .radio{border-color:#0b6b3a}
+  .opt.sel .radio::after{content:"";width:12px;height:12px;border-radius:50%;background:#0b6b3a}
+  .opt b{display:block;font-size:15px;color:#0d3b24}
+  .opt small{display:block;color:#6d8073;font-size:13px;line-height:1.45;margin-top:3px}
+  .tag{display:inline-block;background:#e2f6e9;color:#0b6b3a;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:2px}
+
+  .bankcard{background:linear-gradient(135deg,#0e7a44,#083d23);color:#fff;border-radius:24px;padding:24px;margin:14px 0;box-shadow:0 18px 38px rgba(10,92,51,.32);position:relative;overflow:hidden}
+  .bankcard::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .bankcard .brand{font-weight:800;font-size:19px}.bankcard .brand span{color:#9fe8bd}
+  .bankcard .chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#f4e7b8,#d9bd6a);margin:22px 0 14px}
+  .bankcard .num{font-family:ui-monospace,monospace;letter-spacing:2px;font-size:16px}
+  .bankcard .meta{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;color:#cdeed9;position:relative;z-index:1}
+  .bankcard.blocked{filter:grayscale(.75);opacity:.75}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#eaf4ec;border-radius:16px;padding:5px;margin:16px 0}
+  .seg button{border:none;background:transparent;border-radius:12px;padding:12px 6px;font-size:14px;font-weight:700;color:#5b7263;cursor:pointer}
+  .seg button.on{background:#fff;color:#0b6b3a;box-shadow:0 4px 14px rgba(18,80,50,.12)}
+  .danger{color:#b3261e!important;border-color:#f0d2cf!important}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="demo">PROTÓTIPO — dados fictícios de exemplo, sem fundos reais</div>
+  <header>
+    <div class="logo">Umbra<span> XMR</span><small>nome provisório · sem custódia</small></div>
+    <div class="avatar">N</div>
+  </header>
+  <main>
+    <!-- INÍCIO -->
+    <section class="screen on" id="s-home">
+      <div class="card hero">
+        <div class="label">Saldo disponível</div>
+        <div class="balance">2,4831 <small>XMR</small></div>
+        <div class="brl">≈ R$ 4.812,55 <span class="muted">(cotação de exemplo)</span></div>
+        <span class="pill">● Nó oficial conectado · bloco 3.828.935</span>
+      </div>
+      <div class="actions">
+        <button class="act hot" onclick="go('nfc')"><span class="ic">📳</span>Aproximação</button>
+        <button class="act" onclick="go('send')"><span class="ic">↗️</span>Enviar</button>
+        <button class="act" onclick="go('recv')"><span class="ic">⬇️</span>Receber</button>
+        <button class="act" onclick="go('recv')"><span class="ic">▦</span>QR Code</button>
+      </div>
+      <h2>Últimas movimentações</h2>
+      <div class="tx"><div><div class="who">Pagamento por aproximação</div><div class="when">Hoje, 11:32 · validado no seu aparelho</div></div><div class="amt out">−0,0412 XMR<small>≈ R$ 79,85</small></div></div>
+      <div class="tx"><div><div class="who">Recebido</div><div class="when">Ontem, 18:04 · 10 confirmações</div></div><div class="amt in">+0,5000 XMR<small>≈ R$ 968,90</small></div></div>
+      <div class="tx"><div><div class="who">Recebido</div><div class="when">Hoje, 11:40 · aguardando confirmações</div></div><div class="amt in">+0,1200 XMR<span class="pend">⏳ 3/10 blocos · libera em ~14 min</span></div></div>
+    </section>
+
+    <!-- EXTRATO -->
+    <section class="screen" id="s-stmt">
+      <h2>Extrato</h2>
+      <p class="muted">Só você vê isto: o extrato é montado no seu celular, a partir da sua chave de visualização. Nenhum servidor guarda seu histórico.</p>
+      <div class="tx"><div><div class="who">Aproximação — Padaria (exemplo)</div><div class="when">Hoje, 11:32 · taxa 0,000032 XMR</div></div><div class="amt out">−0,0412 XMR<small>≈ R$ 79,85</small></div></div>
+      <div class="tx"><div><div class="who">Recebido via QR</div><div class="when">Hoje, 11:40 · 3/10 confirmações</div></div><div class="amt in">+0,1200 XMR<small>≈ R$ 232,54</small></div></div>
+      <div class="tx"><div><div class="who">Recebido</div><div class="when">Ontem, 18:04 · confirmado</div></div><div class="amt in">+0,5000 XMR<small>≈ R$ 968,90</small></div></div>
+      <div class="tx"><div><div class="who">Enviado</div><div class="when">Segunda, 09:15 · confirmado</div></div><div class="amt out">−1,2000 XMR<small>≈ R$ 2.325,36</small></div></div>
+    </section>
+
+    <!-- NFC -->
+    <section class="screen" id="s-nfc">
+      <div class="big-ic pulse" id="nfc-ic">📳</div>
+      <h2 class="center" id="nfc-title">Aproxime do outro celular</h2>
+      <p class="muted center" id="nfc-sub">Encoste a parte de trás dos aparelhos.<br>A cobrança chega por NFC, sem internet entre vocês.</p>
+      <div class="steps" id="nfc-steps">
+        <div class="step now"><span class="dot">1</span>Cobrança recebida por aproximação</div>
+        <div class="step"><span class="dot">2</span>Você confere valor e confirma com biometria</div>
+        <div class="step"><span class="dot">3</span>Transação assinada no seu aparelho</div>
+        <div class="step"><span class="dot">4</span>Validada no seu aparelho e enviada à rede</div>
+        <div class="step"><span class="dot">5</span>Confirmação no próximo bloco (~2 min)</div>
+      </div>
+      <div class="card center" id="nfc-bill" style="display:none">
+        <div class="label">Cobrança recebida (exemplo)</div>
+        <div class="balance" style="font-size:30px">0,0412 <small>XMR</small></div>
+        <div class="brl">≈ R$ 79,85 · Padaria (exemplo)</div>
+      </div>
+      <button class="btn" id="nfc-btn" onclick="nfcNext()">Simular aproximação</button>
+      <button class="btn ghost" onclick="nfcReset()">Recomeçar simulação</button>
+    </section>
+
+    <!-- ENVIAR -->
+    <section class="screen" id="s-send">
+      <h2>Enviar XMR</h2>
+      <p class="muted">Cole um endereço ou leia um QR Code. A assinatura acontece só no seu aparelho.</p>
+      <input value="0,10" aria-label="Valor em XMR">
+      <p class="muted center" style="margin-top:8px">≈ R$ 193,78 (exemplo) · taxa estimada 0,000032 XMR</p>
+      <button class="btn" onclick="go('nfc')">Revisar e confirmar com biometria</button>
+    </section>
+
+    <!-- RECEBER -->
+    <section class="screen" id="s-recv">
+      <h2 class="center">Receber XMR</h2>
+      <p class="muted center">Mostre o QR ou compartilhe o endereço.<br>Um endereço novo é gerado a cada recebimento, por privacidade.</p>
+      <div class="qr"><canvas id="qrc" width="182" height="182"></canvas></div>
+      <div class="addr">87aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890ExemploFicticioNaoUseParaReceberNada000000000000000</div>
+      <button class="btn ghost" onclick="alert('Protótipo: endereço fictício copiado (simulação).')">Copiar endereço</button>
+    </section>
+
+    <!-- NÓ -->
+    <section class="screen" id="s-node">
+      <h2>Conexão com a rede</h2>
+      <div class="card">
+        <div class="label">Estado</div>
+        <div class="balance" style="font-size:26px" id="node-state">Nó oficial conectado <small class="ok">●</small></div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <p class="muted">Sua chave e a validação ficam no seu aparelho. O nó só entrega os blocos da rede — ele não vê seu saldo nem consegue gastar seu dinheiro.</p>
+      </div>
+      <div class="row"><span>Altura do bloco</span><b>3.828.935</b></div>
+      <div class="row"><span>Nó em uso</span><b id="node-inuse">Oficial (padrão)</b></div>
+      <div class="row"><span>Espaço usado no aparelho</span><b>~1,8 GB (exemplo)</b></div>
+      <div class="row"><span>Sincroniza</span><b>Wi-Fi + carregando</b></div>
+      <h2>Qual nó usar?</h2>
+      <button class="opt sel" data-node="oficial" onclick="pickNode(this)">
+        <span class="radio"></span>
+        <span><b>Nó oficial<span class="tag">PADRÃO</span></b>
+        <small>Remoto e mantido pelo projeto: o caminho mais confiável e leve, sem baixar a blockchain. Se ele cair, o app troca sozinho para um nó de reserva.</small></span>
+      </button>
+      <button class="opt" data-node="servidor" onclick="pickNode(this)">
+        <span class="radio"></span>
+        <span><b>Servidor local / próprio</b>
+        <small>Seu computador ou servidor em casa rodando o Monero, pela rede local, VPN ou Tor. Soberania total, sem ocupar o celular.</small></span>
+      </button>
+      <button class="opt" data-node="local" onclick="pickNode(this)">
+        <span class="radio"></span>
+        <span><b>Nó local no aparelho</b>
+        <small>Opcional e avançado: a blockchain podada ocupa hoje <b>~105 GiB</b> — só para aparelhos com muito espaço livre.</small></span>
+      </button>
+      <p class="muted" style="margin-top:14px">Trocar de nó não muda seu saldo nem seu histórico: eles vivem na sua chave, no seu celular. Detalhes no documento de arquitetura.</p>
+    </section>
+
+    <!-- MEU CARTÃO / TAG -->
+    <section class="screen" id="s-card">
+      <h2>Meu cartão</h2>
+      <p class="muted">Tag/cartão NFC registrado na sua carteira — para <b>receber</b> e para <b>pagar</b> por aproximação. A chave nunca vai na tag: ela só identifica você.</p>
+      <div class="bankcard" id="bankcard">
+        <div class="brand">Umbra<span> XMR</span> <span style="float:right;font-size:22px">📳</span></div>
+        <div class="chip"></div>
+        <div class="num">•••• •••• •••• 0042</div>
+        <div class="meta"><span>NAOFUMI (exemplo)</span><span id="card-status">● Registrado · ativo</span></div>
+      </div>
+      <div class="seg">
+        <button class="on" id="tab-recv" onclick="cardTab('recv')">⬇️ Receber com a tag</button>
+        <button id="tab-pay" onclick="cardTab('pay')">📳 Pagar com o cartão</button>
+      </div>
+      <div id="card-recv">
+        <p class="muted">A tag guarda seu <b>endereço de cobrança</b>. Quem for te pagar encosta o celular nela e o app abre já com seu endereço — a pessoa só confirma o valor. Ideal pra balcão, feira e entregas, sem mostrar seu celular.</p>
+        <div class="row"><span>Endereço da tag</span><b>subendereço dedicado</b></div>
+        <div class="row"><span>Último recebimento pela tag</span><b>+0,1200 XMR (exemplo)</b></div>
+        <button class="btn ghost" onclick="alert('Protótipo: encoste uma tag NFC para gravar o endereço de cobrança (simulação).')">Gravar endereço em nova tag</button>
+      </div>
+      <div id="card-pay" style="display:none">
+        <p class="muted">Encostou o cartão em quem está cobrando, chega uma <b>confirmação no seu celular</b> com valor e cobrador. Só paga depois da sua <b>biometria</b> — se copiarem a tag, sem seu celular ela não paga nada.</p>
+        <div class="row"><span>Confirmação</span><b>Biometria no seu celular</b></div>
+        <div class="row"><span>Limite por aproximação</span><b id="card-limit">0,05 XMR (≈ R$ 96,89)</b></div>
+        <button class="btn ghost" onclick="cycleLimit()">Alterar limite por aproximação</button>
+      </div>
+      <button class="btn ghost danger" id="card-block" onclick="toggleBlock()">Bloquear / revogar cartão</button>
+      <p class="muted" style="margin-top:12px">Perdeu a tag? Revogar invalida o vínculo na hora e a tag vira só plástico — seu dinheiro continua na sua chave, no seu celular. Cartão com chip seguro que paga sozinho é uma evolução futura (ver arquitetura).</p>
+    </section>
+  </main>
+  <nav>
+    <button class="on" data-t="home" onclick="go('home')"><span class="ic">⌂</span>Início</button>
+    <button data-t="stmt" onclick="go('stmt')"><span class="ic">☰</span>Extrato</button>
+    <button data-t="nfc" onclick="go('nfc')"><span class="ic">📳</span>Pagar</button>
+    <button data-t="card" onclick="go('card')"><span class="ic">💳</span>Cartão</button>
+    <button data-t="node" onclick="go('node')"><span class="ic">⬢</span>Nó</button>
+  </nav>
+</div>
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  window.scrollTo(0,0);
+}
+// QR decorativo (fictício, não escaneável de verdade)
+(function(){const c=document.getElementById('qrc'),x=c.getContext('2d'),n=25,s=182/n;let seed=42;
+const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+x.fillStyle='#fff';x.fillRect(0,0,182,182);x.fillStyle='#0d3b24';
+for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(rnd()>.52)x.fillRect(i*s,j*s,s,s);
+[[0,0],[n-7,0],[0,n-7]].forEach(([a,b])=>{x.fillStyle='#0d3b24';x.fillRect(a*s,b*s,7*s,7*s);
+x.fillStyle='#fff';x.fillRect((a+1)*s,(b+1)*s,5*s,5*s);x.fillStyle='#0d3b24';x.fillRect((a+2)*s,(b+2)*s,3*s,3*s);});})();
+// Seletor de nó (simulação)
+const nodeNames={oficial:['Nó oficial conectado','Oficial (padrão)'],
+ servidor:['Servidor local conectado','Servidor local / próprio'],
+ local:['Nó local sincronizado','Local no aparelho']};
+function pickNode(el){
+  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===el));
+  const n=nodeNames[el.dataset.node];
+  document.getElementById('node-state').innerHTML=n[0]+' <small class="ok">●</small>';
+  document.getElementById('node-inuse').textContent=n[1];
+  document.querySelector('.pill').textContent='● '+n[0]+' · bloco 3.828.935';
+}
+// Simulação NFC
+let stage=0;
+const stages=[
+ {t:'Cobrança recebida',s:'Confira o valor. Nada foi pago ainda.',b:'Confirmar com biometria 👆',bill:true},
+ {t:'Biometria confirmada',s:'Assinando a transação no seu aparelho…',b:'Assinar e enviar'},
+ {t:'Validando no seu aparelho…',s:'Sua carteira confere a transação localmente e a envia à rede pelo nó oficial.',b:'Continuar'},
+ {t:'Pagamento enviado ✓',s:'Validado localmente na hora. A confirmação final entra no próximo bloco (~2 min) e o valor libera para o recebedor em ~20 min (10 blocos).',b:'Voltar ao início',ic:'✅'}
+];
+function nfcNext(){
+  if(stage>=stages.length){nfcReset();go('home');return;}
+  const st=stages[stage];
+  document.getElementById('nfc-title').textContent=st.t;
+  document.getElementById('nfc-sub').innerHTML=st.s;
+  document.getElementById('nfc-btn').textContent=st.b;
+  if(st.bill)document.getElementById('nfc-bill').style.display='block';
+  if(st.ic){const i=document.getElementById('nfc-ic');i.textContent=st.ic;i.classList.remove('pulse');}
+  document.querySelectorAll('#nfc-steps .step').forEach((el,i)=>{
+    el.className='step'+(i<=stage?' done':(i===stage+1?' now':''));
+    el.querySelector('.dot').textContent=i<=stage?'✓':(i+1);
+  });
+  stage++;
+}
+function nfcReset(){
+  stage=0;
+  document.getElementById('nfc-title').textContent='Aproxime do outro celular';
+  document.getElementById('nfc-sub').innerHTML='Encoste a parte de trás dos aparelhos.<br>A cobrança chega por NFC, sem internet entre vocês.';
+  document.getElementById('nfc-btn').textContent='Simular aproximação';
+  document.getElementById('nfc-bill').style.display='none';
+  const i=document.getElementById('nfc-ic');i.textContent='📳';i.classList.add('pulse');
+  document.querySelectorAll('#nfc-steps .step').forEach((el,i)=>{
+    el.className='step'+(i===0?' now':'');el.querySelector('.dot').textContent=i+1;});
+}
+
+// Meu cartão / tag (simulação)
+function cardTab(w){
+  document.getElementById('tab-recv').classList.toggle('on',w==='recv');
+  document.getElementById('tab-pay').classList.toggle('on',w==='pay');
+  document.getElementById('card-recv').style.display=w==='recv'?'block':'none';
+  document.getElementById('card-pay').style.display=w==='pay'?'block':'none';
+}
+const limits=['0,01 XMR (≈ R$ 19,38)','0,05 XMR (≈ R$ 96,89)','0,10 XMR (≈ R$ 193,78)','Sem limite (não recomendado)'];
+let li=1;
+function cycleLimit(){li=(li+1)%limits.length;document.getElementById('card-limit').textContent=limits[li];}
+let blocked=false;
+function toggleBlock(){
+  blocked=!blocked;
+  document.getElementById('bankcard').classList.toggle('blocked',blocked);
+  document.getElementById('card-status').textContent=blocked?'⛔ Bloqueado / revogado':'● Registrado · ativo';
+  document.getElementById('card-block').textContent=blocked?'Desbloquear cartão (simulação)':'Bloquear / revogar cartão';
+}
+</script>
+</body>
+</html>
