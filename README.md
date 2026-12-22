@@ -11,6 +11,13 @@ do próprio aparelho.
 > **sem auditoria de segurança** e sem teste completo em aparelho real:
 > teste primeiro em testnet/stagenet ou com valor bem pequeno.
 
+## Prévia
+
+![Prévia do Umbra XMR: telas do app com a aba Cartão, tema verde e branco](docs/previa.svg)
+
+*Exemplo das telas do app (início, aba Cartão e conexão com a rede), no
+tema clean verde com branco. Imagem em `docs/previa.svg` (PNG incorporado).*
+
 ## O que é
 
 - **Sem custódia:** a chave fica só no aparelho; frase de recuperação de
@@ -41,6 +48,7 @@ do próprio aparelho.
 - `docs/arquitetura.md` — arquitetura técnica, decisões, segurança e
   roteiro de fases.
 - `docs/prototipo.html` — protótipo navegável das telas.
+- `docs/previa.svg` — imagem de exemplo das telas (prévia acima).
 
 ## Aviso
 
