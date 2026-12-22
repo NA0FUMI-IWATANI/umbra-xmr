@@ -1,0 +1,4 @@
+local-maven/
+.gradle-home/
+app/build/
+.gradle/

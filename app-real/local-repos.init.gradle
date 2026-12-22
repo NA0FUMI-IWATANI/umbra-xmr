@@ -1,0 +1,12 @@
+beforeSettings { settings ->
+    settings.pluginManagement {
+        repositories {
+            maven { url = uri('/home/hatch/workspace/goals/banco-xmr-monero-para-celular/app-real/local-maven') }
+        }
+    }
+    settings.dependencyResolutionManagement {
+        repositories {
+            maven { url = uri('/home/hatch/workspace/goals/banco-xmr-monero-para-celular/app-real/local-maven') }
+        }
+    }
+}

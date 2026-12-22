@@ -1,4 +1,12 @@
 build/
+app/build/
+app-real/app/build/
+app-real/local-maven/
+app-real/.gradle/
+app-real/.gradle-home/
+app-real/.kotlin/
+.gradle/
 *.apk
+*.aab
 *.keystore
 local.properties

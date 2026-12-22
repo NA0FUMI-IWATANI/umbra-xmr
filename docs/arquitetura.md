@@ -369,3 +369,60 @@ no aparelho como recurso polido (entra só se houver demanda), compra/venda (exi
 1. **Nome:** fica "Umbra XMR" por enquanto ou quer outro rumo de nome?
 2. **Próximo passo:** partir para a Fase 1 (app Android instalável com esse visual,
    já com o seletor de nó) ou ajustar o protótipo antes?
+
+---
+
+## 12. Estado real da implementação (22/12/2026 — versão "pronta para uso real")
+
+A pedido do Naofumi, as fases 2–4 foram construídas de uma vez em
+`app-real/` (APK `UmbraXMR-real.apk`, pacote `app.umbra.xmr.real`, instala ao
+lado do protótipo). Ele foi avisado dos riscos e disse que não guardará todo
+o saldo nesta carteira; os avisos de uso seguro estão dentro do app.
+
+### O que é real
+
+- **Carteira**: Monero Wallet SDK for Android 1.0.0 (equipe Molly, GPL-3.0,
+  Maven Central), `wallet2` oficial em processo sandbox isolado. Criar
+  (chave gerada no aparelho com SecureRandom + redução mod l, frase de 25
+  palavras derivada dela), restaurar por frase (checksum validado), saldo,
+  extrato, enviar (prévia com taxa → confirmação biometria/PIN → assina e
+  transmite), receber com subendereços e QR. Mainnet/testnet/stagenet.
+  Arquivo da carteira cifrado com AES-256-GCM (chave no Android Keystore);
+  frase guardada cifrada só para backup/exportação do dono; tela da frase
+  com FLAG_SECURE; trava por PIN/biometria.
+- **Nó**: padrão = nós públicos (Cake Wallet, SethForPrivacy, MoneroDevs na
+  mainnet; MoneroDevs na testnet) com sonda de disponibilidade na abertura
+  (em 22/12/2026, Cake e testnet responderam; os outros dois não) e opção de
+  servidor local/próprio configurável. Nó local no aparelho não é oferecido
+  (~105 GB). Limitação do SDK 1.0.0: nó com login RPC (auth) não suportado.
+- **NFC**: cobrar via HCE (AID proprietário `F0554D425241584D52`, cobrança
+  `umbra://pay?addr&amount&nonce`, validade 5 min) e pagar lendo cobrança
+  por APDU ou tag NDEF; revisão + confirmação sempre antes de assinar.
+- **Cartão/tag**: registrar tag real (UID + gravar endereço de cobrança em
+  NDEF), receber pela tag, pagar com identificação da tag + confirmação no
+  celular, limite por aproximação, bloquear/revogar/remover. Chave nunca na tag.
+- **Moeda fiduciária**: seletor BRL/USD/EUR/GBP/ARS/JPY na tela inicial e na
+  aba Nó; cotação XMR via **CoinGecko** (`/simple/price?ids=monero`),
+  cache local com data/hora e aviso quando offline/antiga. Saldo exato é
+  sempre o XMR; fiduciário é estimativa.
+- **Backup Google**: código completo (login opcional só para backup,
+  Drive `appDataFolder`, PBKDF2-HMAC-SHA512 600 mil iterações +
+  AES-256-GCM com senha do cofre, salvar/apagar/restaurar). **Faltam as
+  credenciais OAuth do dono do projeto** — passo a passo em
+  `app-real/GOOGLE-SETUP.md` (inclui package e SHA-1 atuais). Sem
+  credenciais, o app explica o que falta; nenhum login é simulado.
+
+### O que foi testado e o que não foi
+
+- Testado aqui: compilação completa e verificação do APK (aapt2/apksigner,
+  libs nativas arm64/armeabi-v7a/x86_64), criptografia do backup
+  (round-trip + senha errada rejeitada), redução do escalar, nós públicos
+  respondendo RPC e API de cotação ao vivo.
+- **Não testado**: aparelho real (sem emulador/dispositivo neste ambiente) —
+  abertura/sincronização da carteira, envio/recebimento, NFC/HCE entre dois
+  celulares, gravação em tag física e login Google dependem do teste no
+  POCO F5 (e, no Google, das credenciais).
+- **Sem auditoria de segurança** e assinatura debug: uso pessoal com valor
+  pequeno; distribuir exige chave de produção, código aberto (GPL-3.0) e
+  auditoria. Primeiro uso recomendado: testnet/stagenet, depois mainnet com
+  valor bem pequeno, conferindo recebimento e envio.
