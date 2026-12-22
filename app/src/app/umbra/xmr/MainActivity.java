@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     LinearLayout bankCard, cardRecv, cardPay;
     TextView cardStatus, cardLimit, cardBlockBtn, tabRecv, tabPay;
 
-    // Onboarding / backup (simulação)
+    // Onboarding (simulação) — recuperação só pela frase de 25 palavras
     final String[] seedExample = {
         "rio", "janela", "pedra", "vento", "caderno",
         "lua", "ponte", "areia", "fogo", "estrada",
@@ -82,12 +82,6 @@ public class MainActivity extends Activity {
         "papel", "oceano", "folha", "ferro", "sino",
         "praia", "torre", "uva", "zebra", "exemplo"};
     EditText confirm1, confirm2, confirm3, restoreInput;
-    boolean googleConnected = false;
-    boolean backupOn = false;
-    String backupWhen = "";
-    LinearLayout backupBody;
-    LinearLayout restoreGoogleBody;
-    boolean restoreGoogleConnected = false;
 
     int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
@@ -261,7 +255,7 @@ public class MainActivity extends Activity {
         TextView avatar = tv("N", 17, Color.parseColor("#0B5C33"), true);
         avatar.setGravity(Gravity.CENTER);
         avatar.setBackground(grad(Color.parseColor("#CDEED9"), Color.parseColor("#7FD6A4"), 99));
-        avatar.setOnClickListener(v -> go(11));
+        avatar.setOnClickListener(v -> go(4));
         header.addView(avatar, lp(dp(42), dp(42)));
         root.addView(header, lp(-1, -2));
 
@@ -279,8 +273,6 @@ public class MainActivity extends Activity {
         screens.add(buildCreateSeed());
         screens.add(buildConfirmSeed());
         screens.add(buildRestore());
-        screens.add(buildBackup());
-        screens.add(buildRestoreGoogle());
         for (View s : screens) content.addView(s, new FrameLayout.LayoutParams(-1, -1));
 
         // Navegação principal
@@ -367,10 +359,6 @@ public class MainActivity extends Activity {
         b.addView(txRow("Recebido", "Hoje, 11:40 · aguardando confirmações",
             "+0,1200 XMR", null, true, "⏳ 3/10 blocos · libera em ~14 min"));
 
-        TextView backupBtn = ghostBtn("☁ Backup na conta Google (opcional)", Color.parseColor("#0B5C33"));
-        backupBtn.setLayoutParams(lpM(-1, -2, 0, 20, 0, 0));
-        backupBtn.setOnClickListener(v -> go(11));
-        b.addView(backupBtn);
 
         TextView note = tv("Protótipo: visual navegável, ainda sem carteira real. "
             + "Nenhum valor aqui é de verdade.", 13, MUTED, false);
@@ -701,10 +689,6 @@ public class MainActivity extends Activity {
             b.addView(o);
         }
 
-        TextView backupBtn = ghostBtn("☁ Backup na conta Google (opcional)", Color.parseColor("#0B5C33"));
-        backupBtn.setLayoutParams(lpM(-1, -2, 0, 18, 0, 0));
-        backupBtn.setOnClickListener(v -> go(11));
-        b.addView(backupBtn);
 
         TextView note = tv("Trocar de nó não muda seu saldo nem seu histórico: eles vivem na "
             + "sua chave, no seu celular. Detalhes no documento de arquitetura.", 13, MUTED, false);
@@ -848,11 +832,6 @@ public class MainActivity extends Activity {
         restore.setOnClickListener(v -> go(10));
         b.addView(restore);
 
-        TextView restoreGoogle = ghostBtn("Restaurar com conta Google", Color.parseColor("#0B5C33"));
-        restoreGoogle.setLayoutParams(lpM(-1, -2, 0, 14, 0, 0));
-        restoreGoogle.setOnClickListener(v -> go(12));
-        b.addView(restoreGoogle);
-
         TextView demo = ghostBtn("Continuar sem conta (demo)", MUTED);
         demo.setLayoutParams(lpM(-1, -2, 0, 14, 0, 0));
         demo.setOnClickListener(v -> go(0));
@@ -936,8 +915,9 @@ public class MainActivity extends Activity {
             }
             alert("Carteira criada (simulação)",
                 "Na versão de verdade, sua chave ficaria só neste aparelho, protegida por "
-                + "biometria/PIN. Quer ativar também o backup criptografado na conta Google?");
-            go(11);
+                + "biometria/PIN. A recuperação é só pela frase de 25 palavras anotada "
+                + "em papel — sem login nem backup em nuvem.");
+            go(0);
         });
         b.addView(ok);
         TextView skip = ghostBtn("Entrar direto no app (demo)", MUTED);
@@ -991,261 +971,5 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> go(7));
         b.addView(back);
         return screen(b);
-    }
-
-    View buildRestoreGoogle() {
-        LinearLayout b = col();
-        b.addView(h2("Restaurar com conta Google"));
-        restoreGoogleBody = col();
-        b.addView(restoreGoogleBody);
-        renderRestoreGoogle();
-        return screen(b);
-    }
-
-    void renderRestoreGoogle() {
-        if (restoreGoogleBody == null) return;
-        restoreGoogleBody.removeAllViews();
-        LinearLayout b = restoreGoogleBody;
-
-        b.addView(tv("Se você ativou o backup criptografado, ele fica guardado no seu "
-            + "Google Drive embaralhado com a senha do cofre. O Google nunca vê sua chave: "
-            + "para restaurar, você entra na conta e digita a senha do cofre aqui no aparelho. "
-            + "Sem a senha, o backup não abre — nesse caso, use a frase de 25 palavras.", 14, MUTED, false));
-
-        if (!restoreGoogleConnected) {
-            TextView login = primaryBtn("Entrar com Google (simulação)");
-            login.setLayoutParams(lpM(-1, -2, 0, 22, 0, 0));
-            login.setOnClickListener(v -> {
-                restoreGoogleConnected = true;
-                renderRestoreGoogle();
-            });
-            b.addView(login);
-            TextView note = tv("Nesta fase o login é simulado: nenhum dado sai do aparelho "
-                + "e nenhuma conta real é acessada.", 13, FAINT, false);
-            note.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-            b.addView(note);
-        } else {
-            LinearLayout acc = card();
-            acc.setLayoutParams(lpM(-1, -2, 0, 18, 0, 0));
-            acc.addView(tv("Conta conectada (simulação)", 13, FAINT, false));
-            acc.addView(tv("naofumi.exemplo@gmail.com", 17, INK, true));
-            acc.addView(tv("☁ Backup criptografado encontrado no Drive · 21/12/2026 às 18:42 (exemplo)",
-                14, GREEN, true));
-            b.addView(acc);
-
-            EditText pw = input("Senha do cofre", true);
-            pw.setLayoutParams(lpM(-1, -2, 0, 18, 0, 0));
-            b.addView(pw);
-
-            TextView ok = primaryBtn("Restaurar backup (simulação)");
-            ok.setLayoutParams(lpM(-1, -2, 0, 22, 0, 0));
-            ok.setOnClickListener(v -> {
-                if (pw.getText().toString().trim().isEmpty()) {
-                    alert("Senha do cofre necessária",
-                        "Digite a senha do cofre para abrir o backup criptografado. "
-                        + "Ela nunca foi enviada ao Google — só você sabe.");
-                    return;
-                }
-                googleConnected = true;
-                backupOn = true;
-                backupWhen = "21/12/2026 às 18:42 (exemplo)";
-                renderBackup();
-                Toast.makeText(this, "Carteira restaurada do backup (simulação).",
-                    Toast.LENGTH_LONG).show();
-                go(0);
-            });
-            b.addView(ok);
-
-            TextView other = ghostBtn("Usar outra conta", MUTED);
-            other.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-            other.setOnClickListener(v -> {
-                restoreGoogleConnected = false;
-                renderRestoreGoogle();
-            });
-            b.addView(other);
-        }
-
-        TextView back = ghostBtn("Voltar", MUTED);
-        back.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-        back.setOnClickListener(v -> go(7));
-        b.addView(back);
-    }
-
-    int wordCount(String s) {
-        String t = s.trim();
-        return t.isEmpty() ? 0 : t.split("\\s+").length;
-    }
-
-    // ---------- BACKUP GOOGLE (simulação) ----------
-    View buildBackup() {
-        LinearLayout b = col();
-        b.addView(h2("Backup na conta Google"));
-        backupBody = col();
-        b.addView(backupBody);
-        renderBackup();
-        return screen(b);
-    }
-
-    void renderBackup() {
-        if (backupBody == null) return;
-        backupBody.removeAllViews();
-        LinearLayout b = backupBody;
-
-        TextView expl = tv("Opcional e desligado por padrão. O login Google serve só para "
-            + "guardar um backup criptografado no seu Drive — não é a conta do banco. "
-            + "A criptografia acontece no seu celular, com uma senha que só você sabe: "
-            + "o Google nunca vê sua chave, e sem a senha o arquivo é inútil. "
-            + "A frase de 25 palavras continua sendo o backup principal.", 14, MUTED, false);
-        b.addView(expl);
-
-        if (!googleConnected) {
-            TextView login = primaryBtn("Entrar com Google (simulação)");
-            login.setLayoutParams(lpM(-1, -2, 0, 22, 0, 0));
-            login.setOnClickListener(v -> {
-                googleConnected = true;
-                renderBackup();
-                Toast.makeText(this, "Conectado (simulação — sem OAuth real nesta fase).",
-                    Toast.LENGTH_LONG).show();
-            });
-            b.addView(login);
-            TextView note = tv("Nesta fase o login é simulado: nenhum dado sai do aparelho "
-                + "e nenhuma conta real é acessada.", 13, FAINT, false);
-            note.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-            b.addView(note);
-        } else {
-            LinearLayout acc = card();
-            acc.setLayoutParams(lpM(-1, -2, 0, 18, 0, 0));
-            acc.addView(tv("Conta conectada (simulação)", 13, FAINT, false));
-            acc.addView(tv("naofumi.exemplo@gmail.com", 17, INK, true));
-            acc.addView(tv(backupOn
-                ? "☁ Backup criptografado salvo no Drive · " + backupWhen
-                : "Backup criptografado: desligado", 14,
-                backupOn ? GREEN : MUTED, backupOn));
-            b.addView(acc);
-
-            if (!backupOn) {
-                b.addView(h2("Ativar backup criptografado"));
-                b.addView(tv("Crie a senha do cofre. Ela criptografa o backup no aparelho "
-                    + "e nunca é enviada a ninguém — se esquecer, só a frase de 25 palavras "
-                    + "recupera a carteira.", 14, MUTED, false));
-                EditText pw = input("Senha do cofre", true);
-                pw.setLayoutParams(lpM(-1, -2, 0, 16, 0, 0));
-                b.addView(pw);
-                TextView strength = tv("Força da senha: —", 13, FAINT, true);
-                strength.setLayoutParams(lpM(-1, -2, 2, 8, 0, 0));
-                b.addView(strength);
-                pw.addTextChangedListener(new TextWatcher() {
-                    public void afterTextChanged(Editable e) {
-                        String s = e.toString();
-                        int score = 0;
-                        if (s.length() >= 8) score++;
-                        if (s.length() >= 12) score++;
-                        if (s.matches(".*[0-9].*")) score++;
-                        if (s.matches(".*[^A-Za-z0-9].*")) score++;
-                        if (s.matches(".*[A-Z].*") && s.matches(".*[a-z].*")) score++;
-                        String[] labels = {"muito fraca", "fraca", "razoável", "boa", "forte", "muito forte"};
-                        strength.setText("Força da senha: " + (s.isEmpty() ? "—" : labels[score]));
-                        strength.setTextColor(score >= 4 ? GREEN : score >= 2 ? AMBER : RED);
-                    }
-                    public void beforeTextChanged(CharSequence s, int a, int b2, int c) {}
-                    public void onTextChanged(CharSequence s, int a, int b2, int c) {}
-                });
-                EditText pw2 = input("Repita a senha do cofre", true);
-                pw2.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-                b.addView(pw2);
-
-                TextView act = primaryBtn("Ativar backup criptografado (simulação)");
-                act.setLayoutParams(lpM(-1, -2, 0, 22, 0, 0));
-                act.setOnClickListener(v -> {
-                    String s = pw.getText().toString();
-                    if (s.length() < 8) {
-                        alert("Senha curta", "Use pelo menos 8 caracteres — de preferência uma frase longa só sua.");
-                        return;
-                    }
-                    if (!s.equals(pw2.getText().toString())) {
-                        alert("Senhas diferentes", "A confirmação não bate com a senha do cofre.");
-                        return;
-                    }
-                    backupOn = true;
-                    backupWhen = new SimpleDateFormat("dd/MM/yyyy 'às' HH:mm", Locale.forLanguageTag("pt-BR"))
-                        .format(new Date()) + " (exemplo)";
-                    renderBackup();
-                    Toast.makeText(this, "Backup criptografado salvo (simulação).", Toast.LENGTH_LONG).show();
-                });
-                b.addView(act);
-            } else {
-                TextView upd = ghostBtn("Atualizar backup agora (simulação)", Color.parseColor("#0B5C33"));
-                upd.setLayoutParams(lpM(-1, -2, 0, 18, 0, 0));
-                upd.setOnClickListener(v -> {
-                    backupWhen = new SimpleDateFormat("dd/MM/yyyy 'às' HH:mm", Locale.forLanguageTag("pt-BR"))
-                        .format(new Date()) + " (exemplo)";
-                    renderBackup();
-                });
-                b.addView(upd);
-                TextView del = ghostBtn("Apagar backup do Drive", RED);
-                del.setBackground(round(Color.WHITE, Color.parseColor("#F0D2CF"), 18));
-                del.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-                del.setOnClickListener(v -> {
-                    backupOn = false;
-                    backupWhen = "";
-                    renderBackup();
-                    Toast.makeText(this, "Backup apagado (simulação). A frase continua valendo.",
-                        Toast.LENGTH_LONG).show();
-                });
-                b.addView(del);
-            }
-
-            TextView disc = ghostBtn("Desconectar conta Google", MUTED);
-            disc.setLayoutParams(lpM(-1, -2, 0, 12, 0, 0));
-            disc.setOnClickListener(v -> {
-                googleConnected = false;
-                renderBackup();
-            });
-            b.addView(disc);
-        }
-
-        TextView enter = ghostBtn("Ir para o app", Color.parseColor("#0B5C33"));
-        enter.setLayoutParams(lpM(-1, -2, 0, 20, 0, 0));
-        enter.setOnClickListener(v -> go(0));
-        b.addView(enter);
-    }
-
-    void alert(String title, String msg) {
-        new AlertDialog.Builder(this).setTitle(title).setMessage(msg)
-            .setPositiveButton("OK", null).show();
-    }
-
-    /** QR decorativo/fictício, igual ao do protótipo HTML. */
-    static class QrView extends View {
-        QrView(Context c) { super(c); }
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            int w = getWidth(), h = getHeight();
-            Paint p = new Paint();
-            p.setColor(Color.WHITE);
-            canvas.drawRect(0, 0, w, h, p);
-            int n = 25;
-            float padPx = w * 0.07f;
-            float s = (w - padPx * 2) / n;
-            Random rnd = new Random(42);
-            p.setColor(INK);
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j < n; j++)
-                    if (rnd.nextDouble() > 0.52)
-                        canvas.drawRect(padPx + i * s, padPx + j * s,
-                            padPx + (i + 1) * s, padPx + (j + 1) * s, p);
-            int[][] finders = {{0, 0}, {n - 7, 0}, {0, n - 7}};
-            for (int[] f : finders) {
-                p.setColor(INK);
-                canvas.drawRect(padPx + f[0] * s, padPx + f[1] * s,
-                    padPx + (f[0] + 7) * s, padPx + (f[1] + 7) * s, p);
-                p.setColor(Color.WHITE);
-                canvas.drawRect(padPx + (f[0] + 1) * s, padPx + (f[1] + 1) * s,
-                    padPx + (f[0] + 6) * s, padPx + (f[1] + 6) * s, p);
-                p.setColor(INK);
-                canvas.drawRect(padPx + (f[0] + 2) * s, padPx + (f[1] + 2) * s,
-                    padPx + (f[0] + 5) * s, padPx + (f[1] + 5) * s, p);
-            }
-        }
     }
 }

@@ -204,7 +204,7 @@ Pagar é o sentido perigoso, porque envolve **autorizar gasto**. Por isso, em ca
   custo por cartão e auditoria próprios.
 
 
-## 4B. Entrada na carteira e backup na conta Google (decisão do Naofumi, 22/12/2026)
+## 4B. Entrada na carteira (decisão do Naofumi, 22/12/2026)
 
 ### Criação e restauração pela frase
 
@@ -221,30 +221,9 @@ Pagar é o sentido perigoso, porque envolve **autorizar gasto**. Por isso, em ca
   fictícia ("exemplo — não use"), sem carteira real. A geração de verdade entra na Fase 2
   (carteira testnet).
 
-### Login Google opcional — só para backup criptografado
-
-- **Opcional e desligado por padrão.** O login Google não é a "conta do banco": sem ele,
-  a carteira funciona igual. Ele serve apenas para guardar/restaurar um backup no Drive
-  do próprio usuário (escopo restrito ao arquivo do app, ex. `appDataFolder`).
-- **Criptografia no aparelho:** o backup (seed/chaves) é cifrado localmente com uma senha
-  do cofre escolhida pelo usuário (KDF forte, ex. Argon2id/scrypt com sal aleatório, +
-  AEAD, ex. XChaCha20-Poly1305/AES-GCM) antes de subir. O Google recebe só o arquivo
-  cifrado: não vê chave, saldo nem histórico, e não consegue gastar nem congelar nada.
-- **Senha do cofre ≠ senha do Google.** Quem invadir a conta Google encontra um arquivo
-  inútil sem a senha do cofre; por isso a senha precisa ser forte (medidor de força no
-  app) e o KDF precisa ser caro para dificultar força bruta offline.
-- **A frase de 25 palavras continua sendo o backup principal.** Esqueceu a senha do cofre
-  e perdeu o aparelho: só a frase recupera. O backup no Drive é conveniência, o papel é
-  a garantia.
-- **Controle do usuário:** desconectar a conta e apagar o backup a qualquer momento;
-  apagar o backup não afeta a carteira nem a frase.
-- **Riscos honestos:** metadados (existência/tamanho/data do arquivo e o fato de usar o
-  app) ficam visíveis para o Google; conta Google comprometida + senha do cofre fraca =
-  risco real de força bruta; dependência de um serviço de terceiros para a conveniência
-  (nunca para os fundos). Quem quer privacidade total simplesmente não ativa.
-- No protótipo atual o login é **simulado** (sem OAuth real, e-mail fictício, nenhum dado
-  sai do aparelho). OAuth de verdade + Drive entram junto da carteira real (Fase 2+),
-  com revisão de escopos e política de privacidade.
+- **Sem login nem backup em nuvem** (decisão do Naofumi, 22/12/2026, antes da
+  primeira publicação: o backup via Google foi removido do projeto). A recuperação
+  é só pela frase de 25 palavras anotada em papel.
 
 ## 5. Tempos reais (sem prometer "instantâneo" errado)
 
@@ -277,9 +256,8 @@ estados com clareza ("validado no seu aparelho" ≠ "confirmado na rede"), como 
   falir com o dinheiro do usuário. Se ele cair, o app troca para nó de reserva ou para o nó
   configurado pelo usuário. Serviços opcionais (cotação XMR/R$) são só leitura e podem ser
   desligados.
-- **Backup no Google só cifrado:** login opcional, arquivo cifrado no aparelho com senha
-  do cofre (KDF forte + AEAD); o Google nunca vê a chave (§4B). Frase de 25 palavras
-  continua sendo o backup principal.
+- **Sem backup em nuvem:** nenhum login, nenhum arquivo fora do aparelho. A frase de
+  25 palavras em papel é o único backup (§4B).
 - **Cartão/tag sem chave:** tag comum é copiável, então ela nunca guarda seed nem chave;
   só identifica e dispara confirmação com biometria no celular do dono, com limite por
   aproximação e revogação imediata (§4A).
@@ -327,7 +305,7 @@ estados com clareza ("validado no seu aparelho" ≠ "confirmado na rede"), como 
 |---|---|---|
 | **0. Protótipo** ✅ | Visual navegável + esta arquitetura | Naofumi aprova visual e rumo |
 | **1. App Android (visual real)** | Telas em Kotlin/Compose, dados fictícios, NFC simulado | Instala no POCO F5 e navega igual ao protótipo |
-| **2. Carteira testnet** | `wallet2` via JNI, seed de verdade (criação/restauração por frase), saldo/enviar/receber em rede de teste (stagenet/testnet), nó oficial remoto como padrão; login Google + backup criptografado no Drive como opção | Enviar e receber XMR de teste entre dois aparelhos |
+| **2. Carteira testnet** | `wallet2` via JNI, seed de verdade (criação/restauração por frase), saldo/enviar/receber em rede de teste (stagenet/testnet), nó oficial remoto como padrão; recuperação só pela frase de 25 palavras | Enviar e receber XMR de teste entre dois aparelhos |
 | **3. Nó configurável** | Seletor Oficial / Servidor local / Nó no aparelho, nós de reserva com troca automática, Tor opcional, medições de bateria/dados; nó oficial de produção monitorado | Trocar de nó sem perder saldo/histórico; sync inicial e diário medidos em aparelho real |
 | **4. NFC de verdade + cartão/tag** | HCE + reader, protocolo de cobrança assinada, confirmação biométrica; registrar tag, receber com a tag e pagar camada 1 (identificação + biometria no celular do dono, limite e revogação) | Pagar encostando dois celulares e com a tag registrada, na testnet |
 | **5. Endurecimento** | Auditoria de segurança, código aberto, builds reproduzíveis, testes com usuários | Revisão externa sem achados críticos |
@@ -345,8 +323,8 @@ no aparelho como recurso polido (entra só se houver demanda), compra/venda (exi
   (identificação + confirmação no celular do dono; chip seguro como evolução). ✔ (decisão do Naofumi, 22/12/2026)
 - Nó oficial remoto como padrão (mais confiável); nó local no aparelho e servidor
   local/próprio como opções nas configurações. ✔ (decisão do Naofumi, 22/12/2026)
-- Login Google opcional só para backup criptografado no Drive (desligado por padrão);
-  frase de 25 palavras é o backup principal. ✔ (decisão do Naofumi, 22/12/2026)
+- Sem login nem backup em nuvem (backup via Google removido antes da primeira
+  publicação); frase de 25 palavras é o único backup. ✔ (decisão do Naofumi, 22/12/2026)
 - Nome **Umbra XMR** é provisório, só para o protótipo ter identidade. Trocar é fácil.
 
 ## 10. Fontes
@@ -405,23 +383,17 @@ o saldo nesta carteira; os avisos de uso seguro estão dentro do app.
   aba Nó; cotação XMR via **CoinGecko** (`/simple/price?ids=monero`),
   cache local com data/hora e aviso quando offline/antiga. Saldo exato é
   sempre o XMR; fiduciário é estimativa.
-- **Backup Google**: código completo (login opcional só para backup,
-  Drive `appDataFolder`, PBKDF2-HMAC-SHA512 600 mil iterações +
-  AES-256-GCM com senha do cofre, salvar/apagar/restaurar). **Faltam as
-  credenciais OAuth do dono do projeto** — passo a passo em
-  `app-real/GOOGLE-SETUP.md` (inclui package e SHA-1 atuais). Sem
-  credenciais, o app explica o que falta; nenhum login é simulado.
+- **Sem login nem backup em nuvem**: recuperação só pela frase de 25 palavras
+  (backup via Google removido em 22/12/2026, antes da primeira publicação).
 
 ### O que foi testado e o que não foi
 
 - Testado aqui: compilação completa e verificação do APK (aapt2/apksigner,
-  libs nativas arm64/armeabi-v7a/x86_64), criptografia do backup
-  (round-trip + senha errada rejeitada), redução do escalar, nós públicos
+  libs nativas arm64/armeabi-v7a/x86_64), redução do escalar, nós públicos
   respondendo RPC e API de cotação ao vivo.
 - **Não testado**: aparelho real (sem emulador/dispositivo neste ambiente) —
   abertura/sincronização da carteira, envio/recebimento, NFC/HCE entre dois
-  celulares, gravação em tag física e login Google dependem do teste no
-  POCO F5 (e, no Google, das credenciais).
+  celulares e gravação em tag física dependem do teste no POCO F5.
 - **Sem auditoria de segurança** e assinatura debug: uso pessoal com valor
   pequeno; distribuir exige chave de produção, código aberto (GPL-3.0) e
   auditoria. Primeiro uso recomendado: testnet/stagenet, depois mainnet com

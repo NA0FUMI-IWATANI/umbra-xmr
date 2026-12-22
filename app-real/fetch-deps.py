@@ -157,7 +157,6 @@ SEEDS = [
     ("androidx.biometric", "biometric", "1.1.0"),
     ("androidx.fragment", "fragment-ktx", "1.8.5"),
     ("com.google.zxing", "core", "3.5.3"),
-    ("com.google.android.gms", "play-services-auth", "21.3.0"),
 ]
 
 if __name__ == "__main__":

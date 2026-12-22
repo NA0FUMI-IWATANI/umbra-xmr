@@ -32,11 +32,6 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import com.google.android.gms.auth.GoogleAuthUtil
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.Scope
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import im.molly.monero.sdk.MoneroAmount
@@ -58,9 +53,9 @@ import java.util.Locale
 /**
  * Umbra XMR — versão real.
  * Carteira Monero sem custódia (wallet2 oficial via Molly SDK), NFC
- * celular↔celular, cartão/tag registrada e backup criptografado opcional
- * no Google Drive. Avisos de uso seguro fazem parte do app: sem auditoria,
- * testar com valor pequeno, frase de 25 palavras é o backup principal.
+ * celular↔celular e cartão/tag registrada. Sem login nem backup em nuvem:
+ * a recuperação é só pela frase de 25 palavras. Avisos de uso seguro fazem
+ * parte do app: sem auditoria, testar com valor pequeno.
  */
 class MainActivity : FragmentActivity() {
 
@@ -76,8 +71,6 @@ class MainActivity : FragmentActivity() {
         val SOFT = Color.parseColor("#F2F8F3")
         val AMBER = Color.parseColor("#B7791F")
         val RED = Color.parseColor("#B3261E")
-        const val RC_GOOGLE_SIGN_IN = 7001
-        const val RC_GOOGLE_RESTORE = 7002
     }
 
     private lateinit var wm: WalletManager
@@ -579,13 +572,11 @@ class MainActivity : FragmentActivity() {
         inner.addView(primaryBtn("Criar carteira nova") { createFlow() }, lpM(-1, -2, 0, 0, 0, 12))
         inner.addView(ghostBtn("Restaurar com frase de 25 palavras") { restoreFlow() },
             lpM(-1, -2, 0, 0, 0, 12))
-        inner.addView(ghostBtn("Restaurar com conta Google") { googleRestoreFlow() },
-            lpM(-1, -2, 0, 0, 0, 8))
         inner.addView(networkSelector { showWelcome() })
         inner.addView(tv(
-            "Sem custódia: a frase de 25 palavras é gerada neste aparelho e nunca é " +
-                "enviada a servidor nenhum. O login Google é opcional e serve só para " +
-                "o backup criptografado.",
+            "Sem custódia e sem conta: a frase de 25 palavras é gerada neste " +
+                "aparelho e nunca é enviada a servidor nenhum. Ela é a ÚNICA forma " +
+                "de recuperar a carteira — anote em papel e guarde bem.",
             12.5f, MUTED
         ).apply { gravity = Gravity.CENTER }, lpM(-1, -2, 0, 18, 0, 0))
         content.removeAllViews()
@@ -1482,15 +1473,18 @@ class MainActivity : FragmentActivity() {
             }
         }, lpM(-1, -2, 0, 0, 0, 10))
 
-        inner.addView(h2("Backup na conta Google (opcional)"))
-        inner.addView(googleBackupSection())
+        inner.addView(tv(
+            "Recuperação: só pela frase de 25 palavras anotada em papel. " +
+                "Não há login nem backup em nuvem — sem a frase, não há como recuperar.",
+            13f, MUTED
+        ), lpM(-1, -2, 0, 4, 0, 14))
 
         inner.addView(h2("Zona de perigo"))
         inner.addView(ghostBtn("Apagar carteira deste aparelho", RED) {
             confirm(
                 "Apagar carteira?",
                 "Isso remove a carteira e a frase guardada NESTE aparelho. Sem a frase " +
-                    "anotada em papel (ou backup), o dinheiro se perde para sempre.",
+                    "anotada em papel, o dinheiro se perde para sempre.",
                 "Apagar mesmo assim"
             ) {
                 authenticate("Apagar carteira", "Confirme a exclusão neste aparelho") {
@@ -1538,243 +1532,5 @@ class MainActivity : FragmentActivity() {
                     }
                 }
             }.show()
-    }
-
-    // ---------- Google: login + backup criptografado ----------
-
-    private fun googleSignInClient(): com.google.android.gms.auth.api.signin.GoogleSignInClient {
-        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestScopes(Scope(GoogleConfig.DRIVE_APPDATA_SCOPE))
-            .apply {
-                if (GoogleConfig.WEB_CLIENT_ID.isNotBlank()) {
-                    requestIdToken(GoogleConfig.WEB_CLIENT_ID)
-                    requestServerAuthCode(GoogleConfig.WEB_CLIENT_ID)
-                }
-            }
-            .build()
-        return GoogleSignIn.getClient(this, options)
-    }
-
-    private fun googleNotConfiguredAlert() {
-        alert(
-            "Login Google ainda não configurado",
-            "Para ativar o backup no Drive faltam as credenciais OAuth do Google Cloud " +
-                "no nome do dono do projeto (client ID Android + Web, com o SHA-1 deste app). " +
-                "O passo a passo está em GOOGLE-SETUP.md no projeto; depois é só colar o " +
-                "client ID Web em GoogleConfig e recompilar.\n\n" +
-                "Enquanto isso, sua carteira funciona normalmente sem conta: a frase de " +
-                "25 palavras em papel é o backup principal."
-        )
-    }
-
-    private fun googleBackupSection(): LinearLayout {
-        val wrap = col()
-        val account = GoogleSignIn.getLastSignedInAccount(this)
-        wrap.addView(tv(
-            "Opcional e desligado por padrão. O backup sobe criptografado com sua senha " +
-                "do cofre: o Google nunca vê chave, frase nem saldo. A frase em papel " +
-                "continua sendo o backup principal.",
-            13f, MUTED
-        ), lpM(-1, -2, 0, 0, 0, 12))
-        if (!GoogleConfig.isConfigured()) {
-            wrap.addView(ghostBtn("Entrar com Google") { googleNotConfiguredAlert() },
-                lpM(-1, -2, 0, 0, 0, 10))
-            wrap.addView(tv(
-                "Status: aguardando credenciais OAuth (ver GOOGLE-SETUP.md). " +
-                    "Nenhum login é simulado.",
-                12.5f, AMBER, true
-            ))
-            return wrap
-        }
-        if (account == null) {
-            wrap.addView(primaryBtn("Entrar com Google") {
-                startActivityForResult(googleSignInClient().signInIntent, RC_GOOGLE_SIGN_IN)
-            }, lpM(-1, -2, 0, 0, 0, 10))
-        } else {
-            wrap.addView(tv("Conectado: ${account.email ?: "conta Google"}", 14f, GREEN, true),
-                lpM(-1, -2, 0, 0, 0, 10))
-            wrap.addView(primaryBtn("Salvar backup criptografado no Drive") {
-                vaultPasswordDialog("Senha do cofre", confirm = true) { password ->
-                    googleBackupUpload(account, password)
-                }
-            }, lpM(-1, -2, 0, 0, 0, 10))
-            wrap.addView(ghostBtn("Apagar backup do Drive", RED) {
-                confirm("Apagar backup?", "O arquivo cifrado será removido do seu Drive. " +
-                    "A carteira e a frase não são afetadas.", "Apagar") {
-                    googleBackupDelete(account)
-                }
-            }, lpM(-1, -2, 0, 0, 0, 10))
-            wrap.addView(ghostBtn("Desconectar conta Google") {
-                googleSignInClient().signOut().addOnCompleteListener {
-                    toast("Conta desconectada")
-                    showTab("node")
-                }
-            }, lpM(-1, -2, 0, 0, 0, 10))
-        }
-        return wrap
-    }
-
-    private fun vaultPasswordDialog(
-        title: String,
-        confirm: Boolean,
-        onOk: (String) -> Unit
-    ) {
-        val box = col()
-        pad(box, 24, 8, 24, 8)
-        box.addView(tv(
-            "Esta senha cifra o backup. Sem ela (e sem a frase), ninguém recupera. " +
-                "Use uma senha forte, diferente da do Google.",
-            13f, MUTED
-        ), lpM(-1, -2, 0, 0, 0, 10))
-        val p1 = input("Senha do cofre",
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        box.addView(p1, lpM(-1, -2, 0, 0, 0, 10))
-        var p2: EditText? = null
-        if (confirm) {
-            p2 = input("Repita a senha do cofre",
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-            box.addView(p2)
-        }
-        AlertDialog.Builder(this).setTitle(title).setView(box)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Continuar") { _, _ ->
-                val pw = p1.text.toString()
-                when {
-                    pw.length < 10 -> toast("Senha do cofre precisa de pelo menos 10 caracteres.")
-                    confirm && pw != p2?.text.toString() -> toast("As senhas não conferem.")
-                    else -> onOk(pw)
-                }
-            }.show()
-    }
-
-    private suspend fun googleAccessToken(account: GoogleSignInAccount): String =
-        withContext(Dispatchers.IO) {
-            val acc = account.account
-                ?: throw IllegalStateException("Conta Google sem identificador")
-            GoogleAuthUtil.getToken(
-                this@MainActivity, acc,
-                "oauth2:${GoogleConfig.DRIVE_APPDATA_SCOPE}"
-            )
-        }
-
-    private fun googleBackupUpload(account: GoogleSignInAccount, vaultPassword: String) {
-        val phrase = wm.seedPhrase()
-        if (phrase == null) {
-            alert("Sem frase neste aparelho",
-                "Não há frase guardada para fazer backup. Anote a frase em papel.")
-            return
-        }
-        val dlg = busy("Cifrando e enviando backup ao Drive…")
-        uiScope.launch {
-            try {
-                val payload = org.json.JSONObject()
-                    .put("app", "umbra-xmr")
-                    .put("network", wm.network.name)
-                    .put("address", wm.primaryAddress() ?: "")
-                    .put("seed_phrase", phrase)
-                    .put("created_at", System.currentTimeMillis())
-                    .toString()
-                val encrypted = withContext(Dispatchers.Default) {
-                    Vault.encryptBackup(payload, vaultPassword)
-                }
-                val token = googleAccessToken(account)
-                val whenStr = withContext(Dispatchers.IO) {
-                    DriveBackupClient(token).uploadBackup(encrypted)
-                }
-                dlg.dismiss()
-                alert("Backup salvo ✓",
-                    "Backup criptografado salvo no seu Google Drive" +
-                        (if (whenStr.isNotBlank()) " ($whenStr)" else "") +
-                        ". Guarde a senha do cofre: sem ela o arquivo não abre.")
-            } catch (e: Exception) {
-                dlg.dismiss()
-                alert("Erro no backup", e.message ?: e.toString())
-            }
-        }
-    }
-
-    private fun googleBackupDelete(account: GoogleSignInAccount) {
-        val dlg = busy("Apagando backup do Drive…")
-        uiScope.launch {
-            try {
-                val token = googleAccessToken(account)
-                val deleted = withContext(Dispatchers.IO) {
-                    DriveBackupClient(token).deleteBackup()
-                }
-                dlg.dismiss()
-                toast(if (deleted) "Backup apagado do Drive" else "Nenhum backup encontrado")
-            } catch (e: Exception) {
-                dlg.dismiss()
-                alert("Erro ao apagar backup", e.message ?: e.toString())
-            }
-        }
-    }
-
-    private fun googleRestoreFlow() {
-        if (!GoogleConfig.isConfigured()) {
-            googleNotConfiguredAlert()
-            return
-        }
-        val account = GoogleSignIn.getLastSignedInAccount(this)
-        if (account == null) {
-            startActivityForResult(googleSignInClient().signInIntent, RC_GOOGLE_RESTORE)
-        } else {
-            googleRestoreDownload(account)
-        }
-    }
-
-    private fun googleRestoreDownload(account: GoogleSignInAccount) {
-        vaultPasswordDialog("Senha do cofre", confirm = false) { password ->
-            val dlg = busy("Baixando e abrindo o backup criptografado…")
-            uiScope.launch {
-                try {
-                    val token = googleAccessToken(account)
-                    val encrypted = withContext(Dispatchers.IO) {
-                        DriveBackupClient(token).downloadBackup()
-                    } ?: throw IllegalStateException(
-                        "Nenhum backup Umbra encontrado nesta conta Google."
-                    )
-                    val payload = withContext(Dispatchers.Default) {
-                        Vault.decryptBackup(encrypted, password)
-                    }
-                    val json = org.json.JSONObject(payload)
-                    val phrase = json.getString("seed_phrase")
-                    val netName = json.optString("network", wm.network.name)
-                    wm.network = WalletManager.Net.valueOf(netName)
-                    wm.restoreWallet(phrase, 0)
-                    dlg.dismiss()
-                    unlocked = true
-                    openAndShowHome()
-                    toast("Carteira restaurada do backup Google ✓")
-                } catch (e: Exception) {
-                    dlg.dismiss()
-                    alert(
-                        "Erro ao restaurar do Google",
-                        (e.message ?: e.toString()) +
-                            "\n\nSenha do cofre errada também causa este erro."
-                    )
-                }
-            }
-        }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == RC_GOOGLE_SIGN_IN || requestCode == RC_GOOGLE_RESTORE) {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            try {
-                val account = task.getResult(com.google.android.gms.common.api.ApiException::class.java)
-                if (requestCode == RC_GOOGLE_RESTORE) {
-                    googleRestoreDownload(account)
-                } else {
-                    toast("Conta Google conectada: ${account.email ?: ""}")
-                    showTab("node")
-                }
-            } catch (e: Exception) {
-                alert("Login Google não concluído", e.message ?: e.toString())
-            }
-        }
     }
 }

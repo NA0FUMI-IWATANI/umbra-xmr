@@ -24,18 +24,14 @@ no aparelho. Tema clean verde/branco aprovado no protótipo.
   CoinGecko, cache local e aviso quando offline; o saldo exato é sempre o XMR.
 - **Trava do app** por PIN e/ou biometria; arquivo da carteira cifrado com
   AES-256-GCM (chave no Android Keystore); tela da frase com FLAG_SECURE.
-- **Backup Google (opcional)**: código completo de login + backup
-  criptografado no Drive (`appDataFolder`, PBKDF2-HMAC-SHA512 600k +
-  AES-256-GCM com senha do cofre). **Falta só o registro OAuth do app**
-  (uma vez, pelo desenvolvedor) — passo a passo em `GOOGLE-SETUP.md`.
-  Cada usuário entra com a conta Google do próprio aparelho. Sem credenciais,
-  o app explica o que falta; nenhum login é simulado.
+- **Sem login nem backup em nuvem**: a recuperação é só pela frase de
+  25 palavras anotada em papel.
 
 ## Avisos de uso seguro (também dentro do app)
 
 - **Sem auditoria de segurança.** Teste primeiro em testnet/stagenet ou com
   valor bem pequeno na mainnet. Não guarde todo o seu saldo aqui.
-- A **frase de 25 palavras em papel** é o backup principal. Quem tem a frase
+- A **frase de 25 palavras em papel** é o único backup. Quem tem a frase
   tem o dinheiro; sem ela não há recuperação.
 - Assinatura atual é chave **debug** (teste direto no aparelho). Distribuir
   para outras pessoas exige chave de produção, código aberto (GPL-3.0 do SDK)
@@ -47,14 +43,9 @@ no aparelho. Tema clean verde/branco aprovado no protótipo.
 ./build.sh   # baixa dependências via curl p/ local-maven e compila offline
 ```
 
-Saída do APK debug em `app/build/outputs/apk/debug/`
+Saída: `~/workspace/your_files/UmbraXMR-real.apk`
 (pacote `app.umbra.xmr.real`, instala ao lado do protótipo).
-
-> Nota do repositório público: binários, dependências baixadas
-> (`local-maven/`), `build/` e keystores não são versionados. A assinatura
-> debug local usa uma keystore fora do repo; quem clonar deve gerar a
-> própria (e cadastrar o SHA-1 dela no Google Cloud, se for usar o login).
 
 Estrutura: `app/src/main/kotlin/app/umbra/xmr/real/`
 (`MainActivity`, `WalletManager`, `Vault`, `NfcCharge`, `UmbraHceService`,
-`GoogleBackup`).
+).

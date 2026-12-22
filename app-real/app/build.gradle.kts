@@ -11,8 +11,8 @@ android {
         applicationId = "app.umbra.xmr.real"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-real"
+        versionCode = 2
+        versionName = "1.0.1-real"
 
         // Molly Monero Wallet SDK ships arm64-v8a / armeabi-v7a / x86_64 native libs.
         ndk {
@@ -22,12 +22,8 @@ android {
 
     signingConfigs {
         create("debugLocal") {
-            // Same debug key as the prototype, kept in the project so the
-            // SHA-1 is stable for Google OAuth configuration. This is a
-            // TEST key: production distribution needs a private release key.
-            // Keystore de teste LOCAL, fora do repositório público.
-            // Quem clonar: gere a sua (keytool) neste caminho ou remova
-            // este signingConfig para usar a debug padrão do Android.
+            // Same debug key as the prototype. This is a TEST key:
+            // production distribution needs a private release key.
             storeFile = file("../../app/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
@@ -65,7 +61,4 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("com.google.zxing:core:3.5.3")
-    // Login Google (opcional, só backup). Requer credenciais OAuth do usuário;
-    // ver GOOGLE-SETUP.md. Sem credenciais o app explica o que falta.
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
 }

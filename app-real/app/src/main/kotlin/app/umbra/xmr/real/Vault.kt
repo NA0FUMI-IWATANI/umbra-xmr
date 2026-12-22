@@ -14,22 +14,17 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Cofre local + criptografia de backup.
+ * Cofre local.
  *
- * - Segredos no aparelho (frase, senha da carteira) são cifrados com uma
- *   chave AES-256-GCM gerada e guardada no Android Keystore (nunca sai do
- *   hardware quando há TEE/StrongBox). O arquivo cifrado fica no
- *   armazenamento privado do app.
- * - Backup para o Google Drive é cifrado NO APARELHO com a senha do cofre
- *   do usuário: PBKDF2-HMAC-SHA512 (600 mil iterações, sal aleatório de
- *   16 bytes) + AES-256-GCM (AEAD). O Google só recebe bytes cifrados.
- *   Formato do arquivo: "UMBRA1" | sal(16) | iv(12) | ciphertext+tag.
+ * Segredos no aparelho (frase, senha da carteira) são cifrados com uma
+ * chave AES-256-GCM gerada e guardada no Android Keystore (nunca sai do
+ * hardware quando há TEE/StrongBox). O arquivo cifrado fica no
+ * armazenamento privado do app. Não há backup em nuvem: a recuperação é
+ * só pela frase de 25 palavras.
  */
 object Vault {
     private const val KEY_ALIAS = "umbra_vault_key"
     private const val PREFS = "umbra_vault"
-    private const val BACKUP_MAGIC = "UMBRA1"
-    private const val PBKDF2_ITERATIONS = 600_000
 
     private fun keystoreKey(): javax.crypto.SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -98,33 +93,6 @@ object Vault {
 
     fun clearPin(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("pin_hash").apply()
-    }
-
-    // ---------- Backup criptografado (Google Drive) ----------
-
-    fun encryptBackup(plaintext: String, vaultPassword: String): ByteArray {
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
-        val key = SecretKeySpec(pbkdf2(vaultPassword, salt, PBKDF2_ITERATIONS), "AES")
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
-        val ct = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
-        return BACKUP_MAGIC.toByteArray(Charsets.US_ASCII) + salt + iv + ct
-    }
-
-    /** Lança exceção se a senha estiver errada ou o arquivo for inválido. */
-    fun decryptBackup(data: ByteArray, vaultPassword: String): String {
-        require(data.size > 6 + 16 + 12 + 16) { "Arquivo de backup inválido" }
-        require(String(data.copyOfRange(0, 6), Charsets.US_ASCII) == BACKUP_MAGIC) {
-            "Arquivo de backup inválido"
-        }
-        val salt = data.copyOfRange(6, 22)
-        val iv = data.copyOfRange(22, 34)
-        val ct = data.copyOfRange(34, data.size)
-        val key = SecretKeySpec(pbkdf2(vaultPassword, salt, PBKDF2_ITERATIONS), "AES")
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
-        return String(cipher.doFinal(ct), Charsets.UTF_8)
     }
 
     private fun pbkdf2(password: String, salt: ByteArray, iterations: Int): ByteArray {
