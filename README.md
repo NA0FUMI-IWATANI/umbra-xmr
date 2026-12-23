@@ -26,7 +26,8 @@ tema clean verde com branco. Imagem em `docs/previa.svg` (PNG incorporado).*
   (equipe Molly), que embute o `wallet2` oficial do Monero.
 - **Nó remoto por padrão** (nós públicos conhecidos, com sonda de
   disponibilidade), com opção de servidor local/próprio. Nó local no
-  aparelho não é oferecido (blockchain podada ≈ 105 GB).
+  aparelho ainda não é oferecido (blockchain podada ≈ 105 GB) — está
+  planejado para a próxima versão (ver abaixo).
 - **Pagamento por aproximação** celular↔celular (NFC/HCE), sempre com
   revisão + confirmação (biometria/PIN) antes de assinar.
 - **Aba Cartão:** tag/cartão registrado para receber e pagar (a chave nunca
@@ -35,6 +36,18 @@ tema clean verde com branco. Imagem em `docs/previa.svg` (PNG incorporado).*
   papel é o único backup e a única forma de recuperação.
 - Tema clean verde com branco; saldo em XMR e em moeda fiduciária
   (BRL, USD, EUR, GBP, ARS, JPY) com cotação da CoinGecko.
+
+## Próxima versão (planejado)
+
+**Modo nó local / servidor local experimental:** rodar um nó Monero
+podado (~105 GiB) no próprio aparelho — pensado para TV box ligada 24h,
+com cartão de memória ou armazenamento externo — servindo como servidor
+Monero padrão (RPC, ex. porta 18081 na rede local) para o próprio Umbra
+e para outros programas/apps de carteira Monero, com usuário/senha
+opcionais. Avisos previstos na ativação: espaço necessário,
+sincronização inicial longa, desgaste de cartão SD (HD/SSD externo
+recomendado) e acesso externo só via VPN/Tor. Detalhes em
+`docs/arquitetura.md` (§13). Ainda não implementado.
 
 ## Estrutura
 

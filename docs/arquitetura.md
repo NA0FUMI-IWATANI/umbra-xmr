@@ -311,8 +311,9 @@ estados com clareza ("validado no seu aparelho" ≠ "confirmado na rede"), como 
 | **5. Endurecimento** | Auditoria de segurança, código aberto, builds reproduzíveis, testes com usuários | Revisão externa sem achados críticos |
 | **6. Mainnet** | Lançamento gradual, limites de valor sugeridos no início, suporte e educação de seed | Usuários reais com valores pequenos sem incidentes |
 
-Fora do roteiro (decisões futuras): iOS, cartão com chip seguro que paga sozinho (camada 2 da §4A), terminal de cobrança para lojas, nó podado
-no aparelho como recurso polido (entra só se houver demanda), compra/venda (exigiria regulação).
+Fora do roteiro (decisões futuras): iOS, cartão com chip seguro que paga sozinho (camada 2 da §4A), terminal de cobrança para lojas, compra/venda (exigiria regulação).
+Nó podado no aparelho saiu desta lista: aprovado para a próxima versão como
+modo nó local/servidor local experimental (§13, decisão de 23/12/2026).
 
 ## 9. Decisões já tomadas
 
@@ -325,6 +326,10 @@ no aparelho como recurso polido (entra só se houver demanda), compra/venda (exi
   local/próprio como opções nas configurações. ✔ (decisão do Naofumi, 22/12/2026)
 - Sem login nem backup em nuvem (backup via Google removido antes da primeira
   publicação); frase de 25 palavras é o único backup. ✔ (decisão do Naofumi, 22/12/2026)
+- Modo nó local/servidor local experimental aprovado para a próxima versão:
+  nó podado no aparelho (TV box 24h, cartão SD/armazenamento externo),
+  servindo RPC padrão na rede local para o Umbra e outros apps Monero,
+  com usuário/senha opcionais e avisos. ✔ (decisão do Naofumi, 23/12/2026; ver §13)
 - Nome **Umbra XMR** é provisório, só para o protótipo ter identidade. Trocar é fácil.
 
 ## 10. Fontes
@@ -398,3 +403,63 @@ o saldo nesta carteira; os avisos de uso seguro estão dentro do app.
   pequeno; distribuir exige chave de produção, código aberto (GPL-3.0) e
   auditoria. Primeiro uso recomendado: testnet/stagenet, depois mainnet com
   valor bem pequeno, conferindo recebimento e envio.
+
+---
+
+## 13. Próxima versão — modo nó local / servidor local experimental (decisão do Naofumi, 23/12/2026)
+
+Funcionalidade **aprovada para a próxima versão** (registrada aqui; ainda não
+implementada). Hoje o nó local no aparelho não é oferecido porque a
+blockchain podada tem ~105 GiB (§2). A ideia do Naofumi: deixar o nó
+funcional para quem quiser deixar o aparelho ligado 24h — pensado para
+**TV box** na tomada, com **cartão de memória ou armazenamento externo**
+(HD/SSD USB) — transformando o aparelho num **servidor Monero da casa**.
+
+### O que o modo deve fazer
+
+- Rodar um nó Monero **podado** (`--prune-blockchain`, ~105 GiB hoje e
+  crescendo) no próprio aparelho, como serviço em segundo plano que
+  sobrevive a reinícios e retoma a sincronização de onde parou.
+- **Escolha do armazenamento** da blockchain: memória interna, cartão de
+  memória (SD) ou armazenamento externo/USB, com verificação de espaço
+  livre antes de começar (recomendar ≥128 GB livres) e aviso se o volume
+  for removido/desconectado.
+- Servir como **servidor Monero padrão (RPC)** na rede local — ex.:
+  `192.168.0.10:18081` — para o próprio Umbra (no mesmo aparelho ou no
+  celular) **e para outros programas/apps** de carteira Monero (Cake
+  Wallet, Monerujo, GUI/CLI no computador etc.), que só precisam apontar
+  para esse endereço em vez de um nó público.
+- **Usuário/senha opcionais** para o RPC (autenticação do daemon), com a
+  tela do app mostrando endereço, porta e estado (sincronizando %, altura
+  do bloco, pares conectados) para facilitar configurar os outros apps.
+  Observação: a limitação atual do SDK (§12) é do lado cliente — carteira
+  conectando em nó com login RPC; resolver/confirmar isso faz parte desta
+  entrega se o Umbra for conectar no próprio servidor com senha.
+- Começar **experimental e desligado por padrão**, atrás de aviso claro;
+  o padrão continua sendo nó remoto/público, e servidor próprio externo
+  continua como opção.
+
+### Avisos que a tela de ativação precisa mostrar
+
+- **Espaço:** ~105 GiB hoje (podado) e crescendo; sem espaço, não ativa.
+- **Sincronização inicial longa:** horas a dias dependendo de internet,
+  processador e velocidade do armazenamento; o servidor só fica utilizável
+  depois de sincronizar.
+- **Desgaste de cartão SD:** sincronizar e manter o nó escreve muito;
+  cartão lento deixa tudo devagar e pode desgastar/falhar com o tempo —
+  HD/SSD externo é o recomendado; cartão é o quebra-galho.
+- **Aparelho ligado 24h na tomada** (TV box é o caso ideal; em celular,
+  bateria e aquecimento tornam o modo pouco prático).
+- **Acesso externo só via VPN/Tor:** expor o RPC direto para a internet é
+  inseguro; fora de casa, conectar via VPN para a rede local ou Tor, nunca
+  abrindo a porta no roteador sem proteção.
+- Quem usa o servidor (outros apps/pessoas da casa) revela ao nó IP e
+  horários de uso, como em qualquer nó remoto — a diferença é que o nó é
+  da própria pessoa.
+
+### Critério de pronto (quando for implementado)
+
+TV box (ou aparelho Android equivalente) com armazenamento externo
+sincroniza o nó podado, o Umbra no celular conecta nele pela rede local e
+envia/recebe, e pelo menos um outro app/programa Monero conecta no mesmo
+endereço RPC e funciona. Issue de acompanhamento no GitHub do projeto.
